@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="frost">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KRYO // ETF TRACKER — BITO · IEFA · IEMG · QQQ</title>
+    <title>STOCKS — BITO · IEFA · IEMG · QQQ</title>
     <meta
       name="description"
       content="Kalt-brutalistisches Markt-Terminal für BITO, IEFA, IEMG und QQQ mit Kursverlauf, Zeitraumfiltern, Performance-Matrix und aktuellen News."
@@ -23,7 +23,7 @@
           <span class="status-led" aria-hidden="true"></span>
           <div>
             <p class="micro-label">MARKT-TERMINAL // 04 INSTRUMENTE</p>
-            <h1 class="brand-title">KRYO.ETF<span class="brand-slash">/</span>TRACKER</h1>
+            <h1 class="brand-title">STOCKS</h1>
           </div>
         </div>
 
@@ -41,15 +41,6 @@
           >
             <span aria-hidden="true">↻</span> AKTUALISIEREN
           </button>
-          <button
-            type="button"
-            class="tactile-btn"
-            id="btn-theme"
-            aria-pressed="false"
-            aria-label="Zwischen kaltem Hell- und Dunkelmodus wechseln"
-          >
-            MODUS: FROST
-          </button>
         </div>
       </header>
 
@@ -65,8 +56,36 @@
                 <span class="badge-symbol" id="active-symbol">QQQ</span>
                 <span class="badge-meta" id="active-exchange">—</span>
                 <span class="badge-meta" id="active-category">—</span>
+                <a
+                  class="badge-official"
+                  id="active-detail-link"
+                  href="./qqq.html"
+                >
+                  ZUSAMMENSETZUNG &amp; TOP 10 →
+                </a>
+                <a
+                  class="badge-official"
+                  id="active-official-link"
+                  href="https://www.invesco.com/qqq-etf/en/home.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  OFFIZIELLE SEITE ↗
+                </a>
               </div>
-              <h2 class="instrument-name" id="active-name">Lade Instrument…</h2>
+              <a
+                class="instrument-name-link"
+                id="active-name-link"
+                href="https://www.invesco.com/qqq-etf/en/home.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Offizielle Produktseite öffnen"
+              >
+                <h2 class="instrument-name" id="active-name">Lade Instrument…</h2>
+                <span class="instrument-hover-tag" id="active-hover-tag" aria-hidden="true">
+                  OFFIZIELLE SEITE ↗
+                </span>
+              </a>
             </div>
 
             <div class="price-readout">
@@ -220,7 +239,7 @@
       </main>
 
       <footer class="terminal-footer">
-        <span>KRYO.ETF // BITO · IEFA · IEMG · QQQ</span>
+        <span>STOCKS // BITO · IEFA · IEMG · QQQ</span>
         <span id="footer-source">QUELLE: YAHOO FINANCE SNAPSHOT · TASTEN: [1-4] ETF · [G/Y/D/M/W] FILTER · [V] VERGLEICH</span>
       </footer>
     </div>

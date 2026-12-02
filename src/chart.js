@@ -1,15 +1,8 @@
 /**
- * High-DPI Canvas chart & sparkline engine for KRYO.ETF.
+ * High-DPI Canvas chart & sparkline engine for STOCKS.
  */
 
 export const TICKER_COLORS = {
-  BITO: "#0047ff",
-  IEFA: "#007799",
-  IEMG: "#6d28d9",
-  QQQ: "#0f172a",
-};
-
-export const TICKER_COLORS_DARK = {
   BITO: "#38bdf8",
   IEFA: "#2dd4bf",
   IEMG: "#a78bfa",
@@ -168,7 +161,6 @@ export class PriceChart {
     const ink = readCssVar("--ink-primary");
     const gain = readCssVar("--gain");
     const loss = readCssVar("--loss");
-    const isDark = document.documentElement.getAttribute("data-theme") === "cryo";
 
     const startVal = closes[0];
     const endVal = closes[closes.length - 1];
@@ -224,13 +216,7 @@ export class PriceChart {
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
     grad.addColorStop(
       0,
-      endVal >= startVal
-        ? isDark
-          ? "rgba(34, 197, 94, 0.22)"
-          : "rgba(0, 118, 74, 0.16)"
-        : isDark
-          ? "rgba(244, 63, 94, 0.22)"
-          : "rgba(198, 26, 26, 0.16)"
+      endVal >= startVal ? "rgba(34, 197, 94, 0.22)" : "rgba(244, 63, 94, 0.22)"
     );
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
@@ -319,8 +305,7 @@ export class PriceChart {
     const hairline = readCssVar("--border-hairline");
     const muted = readCssVar("--ink-muted");
     const ink = readCssVar("--ink-primary");
-    const isDark = document.documentElement.getAttribute("data-theme") === "cryo";
-    const palette = isDark ? TICKER_COLORS_DARK : TICKER_COLORS;
+    const palette = TICKER_COLORS;
 
     // Gridlines
     ctx.font = `600 10px ${readCssVar("--font-mono")}`;

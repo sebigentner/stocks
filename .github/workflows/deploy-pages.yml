@@ -1,4 +1,4 @@
-name: Deploy KRYO ETF Tracker to GitHub Pages
+name: Deploy STOCKS to GitHub Pages
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
       - name: Prepare Pages bundle
         run: |
           mkdir -p _site
-          cp index.html styles.css _site/
+          cp index.html bito.html iefa.html iemg.html qqq.html styles.css _site/
           cp -r src data _site/
 
       - name: Setup Pages

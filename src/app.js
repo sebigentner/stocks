@@ -1,9 +1,4 @@
-import {
-  PriceChart,
-  TICKER_COLORS,
-  TICKER_COLORS_DARK,
-  drawSparkline,
-} from "./chart.js";
+import { PriceChart, TICKER_COLORS, drawSparkline } from "./chart.js";
 
 const TIMEFRAME_LABELS = {
   gesamt: "GESAMT",
@@ -13,13 +8,31 @@ const TIMEFRAME_LABELS = {
   "1w": "1 WOCHE",
 };
 
+const OFFICIAL_PRODUCTS = {
+  BITO: {
+    issuer: "PROSHARES",
+    url: "https://www.proshares.com/our-etfs/strategic/bito",
+  },
+  IEFA: {
+    issuer: "ISHARES",
+    url: "https://www.ishares.com/us/products/239623/ishares-core-msci-eafe-etf",
+  },
+  IEMG: {
+    issuer: "ISHARES",
+    url: "https://www.ishares.com/us/products/244051/ishares-core-msci-emerging-markets-etf",
+  },
+  QQQ: {
+    issuer: "INVESCO",
+    url: "https://www.invesco.com/qqq-etf/en/home.html",
+  },
+};
+
 const state = {
   data: null,
   activeSymbol: "QQQ",
   timeframe: "3m",
   compareMode: false,
   newsFilter: "ALL",
-  theme: localStorage.getItem("kryo_theme") || "frost",
   alignedCompare: null,
 };
 
@@ -85,21 +98,6 @@ function formatVolume(vol) {
   return vol.toLocaleString("de-DE");
 }
 
-function applyTheme(theme) {
-  state.theme = theme;
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("kryo_theme", theme);
-  const btn = document.getElementById("btn-theme");
-  if (btn) {
-    btn.textContent = theme === "cryo" ? "MODUS: CRYO" : "MODUS: FROST";
-    btn.setAttribute("aria-pressed", theme === "cryo" ? "true" : "false");
-  }
-  if (state.data) {
-    renderTickerStrip();
-    renderChart();
-  }
-}
-
 function buildAlignedComparison(timeframe) {
   const symbols = state.data.symbols;
   // Determine latest common start timestamp so multi-ETF % comparison shares the same baseline
@@ -160,15 +158,32 @@ function renderTickerStrip() {
     const isDayGain = t.dayChangePct >= 0;
     const isPeriodGain = pStats.changePct >= 0;
 
-    const card = document.createElement("button");
-    card.type = "button";
+    const product = {
+      issuer: t.issuer ? t.issuer.toUpperCase() : OFFICIAL_PRODUCTS[sym]?.issuer || "ETF",
+      url: safeHttpUrl(t.officialUrl || OFFICIAL_PRODUCTS[sym]?.url || "#"),
+    };
+
+    const card = document.createElement("div");
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
     card.className = `ticker-card${sym === state.activeSymbol ? " is-selected" : ""}`;
     card.setAttribute("aria-pressed", sym === state.activeSymbol ? "true" : "false");
     card.innerHTML = `
       <div class="card-top">
         <div>
-          <div class="card-symbol">${t.symbol}</div>
-          <div class="card-category">${t.category}</div>
+          <div class="card-symbol-row">
+            <div class="card-symbol">${escapeHtml(t.symbol)}</div>
+            <a
+              class="card-official-link"
+              href="${escapeHtml(product.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Offizielle Produktseite bei ${escapeHtml(product.issuer)} öffnen"
+            >
+              ${escapeHtml(product.issuer)} ↗
+            </a>
+          </div>
+          <div class="card-category">${escapeHtml(t.category)}</div>
         </div>
         <span class="delta-pill ${isDayGain ? "is-gain" : "is-loss"}">
           ${formatSigned(t.dayChangePct, " %")}
@@ -183,15 +198,38 @@ function renderTickerStrip() {
               ${formatSigned(pStats.changePct, " %")}
             </strong>
           </div>
+          <a
+            class="card-detail-link"
+            href="./${encodeURIComponent(t.symbol.toLowerCase())}.html"
+            title="Zusammensetzung & Top 10 Beteiligungen für ${escapeHtml(t.symbol)} öffnen"
+          >
+            ZUSAMMENSETZUNG →
+          </a>
         </div>
         <canvas class="sparkline-canvas" aria-hidden="true"></canvas>
       </div>
     `;
 
-    card.addEventListener("click", () => {
+    card.querySelector(".card-official-link").addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+    card.querySelector(".card-detail-link").addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    const selectCard = () => {
       state.activeSymbol = sym;
       state.compareMode = false;
       renderAll();
+    };
+
+    card.addEventListener("click", selectCard);
+    card.addEventListener("keydown", (e) => {
+      if (e.target !== card) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectCard();
+      }
     });
 
     strip.appendChild(card);
@@ -204,9 +242,25 @@ function renderHeroAndStats() {
   const t = state.data.tickers[state.activeSymbol];
   const pStats = t.periodStats[state.timeframe];
 
+  const product = {
+    issuer: t.issuer ? t.issuer.toUpperCase() : OFFICIAL_PRODUCTS[t.symbol]?.issuer || "ETF",
+    url: safeHttpUrl(t.officialUrl || OFFICIAL_PRODUCTS[t.symbol]?.url || "#"),
+  };
+
   document.getElementById("active-symbol").textContent = t.symbol;
   document.getElementById("active-exchange").textContent = t.exchange;
   document.getElementById("active-category").textContent = t.category;
+  const detailBtn = document.getElementById("active-detail-link");
+  detailBtn.href = `./${encodeURIComponent(t.symbol.toLowerCase())}.html`;
+  const officialBadge = document.getElementById("active-official-link");
+  officialBadge.href = product.url;
+  officialBadge.textContent = `${product.issuer} ↗`;
+  officialBadge.title = `Offizielle Produktseite (${t.symbol}) bei ${product.issuer} öffnen`;
+
+  const nameLink = document.getElementById("active-name-link");
+  nameLink.href = product.url;
+  nameLink.title = `Offizielle Produktseite (${t.symbol}) öffnen`;
+  document.getElementById("active-hover-tag").textContent = `${product.issuer} PRODUKTSEITE ↗`;
   document.getElementById("active-name").textContent = t.name;
   document.getElementById("active-currency").textContent = t.currency;
   document.getElementById("active-price").textContent = formatPrice(t.price);
@@ -294,7 +348,7 @@ function renderChart() {
 
   if (state.compareMode) {
     state.alignedCompare = buildAlignedComparison(state.timeframe);
-    const palette = state.theme === "cryo" ? TICKER_COLORS_DARK : TICKER_COLORS;
+    const palette = TICKER_COLORS;
     legendEl.hidden = false;
     legendEl.innerHTML = Object.keys(state.alignedCompare)
       .map((sym) => {
@@ -462,10 +516,6 @@ function wireControls() {
     });
   });
 
-  document.getElementById("btn-theme").addEventListener("click", () => {
-    applyTheme(state.theme === "frost" ? "cryo" : "frost");
-  });
-
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     const key = e.key.toLowerCase();
@@ -482,15 +532,12 @@ function wireControls() {
     } else if (key === "v") {
       state.compareMode = !state.compareMode;
       renderChart();
-    } else if (key === "t") {
-      applyTheme(state.theme === "frost" ? "cryo" : "frost");
     }
   });
 }
 
 async function init() {
   chart = new PriceChart(document.getElementById("price-chart"), updateHud);
-  applyTheme(state.theme);
   wireControls();
   try {
     await loadData(false);

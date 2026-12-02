@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T07:27:38.313Z",
+  "generatedAt": "2026-12-02T07:42:19.027Z",
   "source": "Yahoo Finance (v8/chart & v1/search)",
   "symbols": [
     "BITO",
@@ -36,6 +36,8 @@
       "shortName": "ProShares Bitcoin ETF",
       "category": "CRYPTO FUTURES ETF",
       "focus": "Bitcoin Futures & Strategy Exposure",
+      "issuer": "ProShares",
+      "officialUrl": "https://www.proshares.com/our-etfs/strategic/bito",
       "exchange": "NYSEArca",
       "currency": "USD",
       "price": 15.99,
@@ -4420,6 +4422,69 @@
           "high": 88.58,
           "low": 15.2
         }
+      },
+      "composition": {
+        "family": "ProShares",
+        "categoryName": "Digital Assets",
+        "legalType": "Exchange Traded Fund",
+        "expenseRatioPct": 0.95,
+        "turnoverPct": 0,
+        "totalAssets": 1492754048,
+        "yieldPct": 24.13,
+        "equityHoldingsMetrics": {
+          "priceToEarnings": null,
+          "priceToBook": null
+        },
+        "top10WeightPct": 100.03,
+        "holdings": [
+          {
+            "symbol": "FUT/COLLAT",
+            "name": "CME BITCOIN FUT DIGITAL ASSETS 24/DEC/2026 BTCZ6 CURNCY",
+            "weightPct": 78.59,
+            "exposureValue": "862,338,750",
+            "marketValue": null,
+            "contracts": "2,850"
+          },
+          {
+            "symbol": "FUT/COLLAT",
+            "name": "COINBASE BIT FUT DIGITAL ASSETS 24/DEC/2026 BTIZ6 CURNCY",
+            "weightPct": 16.59,
+            "exposureValue": "182,055,000",
+            "marketValue": null,
+            "contracts": "3,000"
+          },
+          {
+            "symbol": "FUT/COLLAT",
+            "name": "S&P CME BITCOIN FUTURES DAILY ROLL INDEX SWAP SOCIETE GENERALE",
+            "weightPct": 4.85,
+            "exposureValue": "53,242,963",
+            "marketValue": null,
+            "contracts": "219,179"
+          },
+          {
+            "symbol": "IQMM",
+            "name": "PROSHARES GENIUS MONEY MARKET ETF",
+            "weightPct": null,
+            "exposureValue": null,
+            "marketValue": "$700,350,000.00",
+            "contracts": "7,000,000"
+          },
+          {
+            "symbol": "FUT/COLLAT",
+            "name": "NET OTHER ASSETS (LIABILITIES)",
+            "weightPct": null,
+            "exposureValue": null,
+            "marketValue": "$396,907,502.00",
+            "contracts": "396,907,502"
+          }
+        ],
+        "sectors": [],
+        "assetAllocation": {
+          "stockPct": 0,
+          "bondPct": 0,
+          "cashPct": 75.29,
+          "otherPct": 24.71
+        }
       }
     },
     "IEFA": {
@@ -4428,6 +4493,8 @@
       "shortName": "iShares Core MSCI EAFE ETF",
       "category": "DEVELOPED MARKETS EX-US",
       "focus": "MSCI EAFE Large/Mid/Small Cap",
+      "issuer": "iShares",
+      "officialUrl": "https://www.ishares.com/us/products/239623/ishares-core-msci-eafe-etf",
       "exchange": "Cboe US",
       "currency": "USD",
       "price": 94.05,
@@ -8119,6 +8186,124 @@
           "high": 101.44,
           "low": 42.29
         }
+      },
+      "composition": {
+        "family": "iShares",
+        "categoryName": "Foreign Large Blend",
+        "legalType": "Exchange Traded Fund",
+        "expenseRatioPct": 0.07,
+        "turnoverPct": 3,
+        "totalAssets": 189301850112,
+        "yieldPct": 3.42,
+        "equityHoldingsMetrics": {
+          "priceToEarnings": 16.53,
+          "priceToBook": 2.1
+        },
+        "top10WeightPct": 12.39,
+        "holdings": [
+          {
+            "symbol": "ASML.AS",
+            "name": "ASML Holding NV",
+            "weightPct": 2.45
+          },
+          {
+            "symbol": "ROP.SW",
+            "name": "Roche Holding AG Ordinary Shares new",
+            "weightPct": 1.38
+          },
+          {
+            "symbol": "SHEL.L",
+            "name": "Shell PLC",
+            "weightPct": 1.25
+          },
+          {
+            "symbol": "NOVN.SW",
+            "name": "Novartis AG Registered Shares",
+            "weightPct": 1.19
+          },
+          {
+            "symbol": "HSBA.L",
+            "name": "HSBC Holdings PLC",
+            "weightPct": 1.17
+          },
+          {
+            "symbol": "AZN.L",
+            "name": "AstraZeneca PLC",
+            "weightPct": 1.13
+          },
+          {
+            "symbol": "NESN.SW",
+            "name": "Nestle SA",
+            "weightPct": 1.06
+          },
+          {
+            "symbol": "SAP.DE",
+            "name": "SAP SE",
+            "weightPct": 0.96
+          },
+          {
+            "symbol": "8306.T",
+            "name": "Mitsubishi UFJ Financial Group Inc",
+            "weightPct": 0.94
+          },
+          {
+            "symbol": "SIE.DE",
+            "name": "Siemens AG",
+            "weightPct": 0.86
+          }
+        ],
+        "sectors": [
+          {
+            "key": "financial_services",
+            "weightPct": 23.33
+          },
+          {
+            "key": "industrials",
+            "weightPct": 18.93
+          },
+          {
+            "key": "technology",
+            "weightPct": 10.92
+          },
+          {
+            "key": "healthcare",
+            "weightPct": 10.66
+          },
+          {
+            "key": "consumer_cyclical",
+            "weightPct": 8.01
+          },
+          {
+            "key": "consumer_defensive",
+            "weightPct": 6.73
+          },
+          {
+            "key": "basic_materials",
+            "weightPct": 6.23
+          },
+          {
+            "key": "communication_services",
+            "weightPct": 4.64
+          },
+          {
+            "key": "energy",
+            "weightPct": 4.29
+          },
+          {
+            "key": "utilities",
+            "weightPct": 3.54
+          },
+          {
+            "key": "realestate",
+            "weightPct": 2.71
+          }
+        ],
+        "assetAllocation": {
+          "stockPct": 99.25,
+          "bondPct": 0,
+          "cashPct": 0.59,
+          "otherPct": 0.15
+        }
       }
     },
     "IEMG": {
@@ -8127,6 +8312,8 @@
       "shortName": "iShares Core MSCI Emerging Mark",
       "category": "EMERGING MARKETS ETF",
       "focus": "MSCI Emerging Markets IMI",
+      "issuer": "iShares",
+      "officialUrl": "https://www.ishares.com/us/products/244051/ishares-core-msci-emerging-markets-etf",
       "exchange": "NYSEArca",
       "currency": "USD",
       "price": 73.59,
@@ -11818,6 +12005,124 @@
           "high": 86.49,
           "low": 33.91
         }
+      },
+      "composition": {
+        "family": "iShares",
+        "categoryName": "Diversified Emerging Mkts",
+        "legalType": "Exchange Traded Fund",
+        "expenseRatioPct": 0.09,
+        "turnoverPct": 6,
+        "totalAssets": 145913298944,
+        "yieldPct": 2.42,
+        "equityHoldingsMetrics": {
+          "priceToEarnings": 14.23,
+          "priceToBook": 2.12
+        },
+        "top10WeightPct": 32.99,
+        "holdings": [
+          {
+            "symbol": "2330.TW",
+            "name": "Taiwan Semiconductor Manufacturing Co Ltd",
+            "weightPct": 13.94
+          },
+          {
+            "symbol": "005930.KQ",
+            "name": "Samsung Electronics Co Ltd",
+            "weightPct": 6.14
+          },
+          {
+            "symbol": "000660.KQ",
+            "name": "SK hynix Inc",
+            "weightPct": 4.57
+          },
+          {
+            "symbol": "0700.HK",
+            "name": "Tencent Holdings Ltd",
+            "weightPct": 2.34
+          },
+          {
+            "symbol": "9988.HK",
+            "name": "Alibaba Group Holding Ltd Ordinary Shares",
+            "weightPct": 1.61
+          },
+          {
+            "symbol": "2454.TW",
+            "name": "MediaTek Inc",
+            "weightPct": 1.35
+          },
+          {
+            "symbol": "00939",
+            "name": "China Construction Bank Corp Class H",
+            "weightPct": 0.86
+          },
+          {
+            "symbol": "005935",
+            "name": "Samsung Electronics Co Ltd Pfd Registered Shs Non-Voting",
+            "weightPct": 0.81
+          },
+          {
+            "symbol": "2317.TW",
+            "name": "Hon Hai Precision Industry Co Ltd",
+            "weightPct": 0.72
+          },
+          {
+            "symbol": "HDFCBANK.NS",
+            "name": "HDFC Bank Ltd",
+            "weightPct": 0.65
+          }
+        ],
+        "sectors": [
+          {
+            "key": "technology",
+            "weightPct": 39.87
+          },
+          {
+            "key": "financial_services",
+            "weightPct": 19.61
+          },
+          {
+            "key": "consumer_cyclical",
+            "weightPct": 8.1
+          },
+          {
+            "key": "industrials",
+            "weightPct": 7.24
+          },
+          {
+            "key": "basic_materials",
+            "weightPct": 5.76
+          },
+          {
+            "key": "communication_services",
+            "weightPct": 5.67
+          },
+          {
+            "key": "energy",
+            "weightPct": 3.63
+          },
+          {
+            "key": "healthcare",
+            "weightPct": 3.6
+          },
+          {
+            "key": "consumer_defensive",
+            "weightPct": 2.95
+          },
+          {
+            "key": "utilities",
+            "weightPct": 1.97
+          },
+          {
+            "key": "realestate",
+            "weightPct": 1.6
+          }
+        ],
+        "assetAllocation": {
+          "stockPct": 99.74,
+          "bondPct": 0,
+          "cashPct": 0.25,
+          "otherPct": 0
+        }
       }
     },
     "QQQ": {
@@ -11826,6 +12131,8 @@
       "shortName": "Invesco QQQ Trust, Series 1",
       "category": "US TECH / NASDAQ-100",
       "focus": "Invesco QQQ Trust Series 1",
+      "issuer": "Invesco",
+      "officialUrl": "https://www.invesco.com/qqq-etf/en/home.html",
       "exchange": "NasdaqGM",
       "currency": "USD",
       "price": 670.01,
@@ -16657,6 +16964,124 @@
           "changePct": 1147.254,
           "high": 762.86,
           "low": 19.76
+        }
+      },
+      "composition": {
+        "family": "Invesco",
+        "categoryName": "Large Growth",
+        "legalType": "Exchange Traded Fund",
+        "expenseRatioPct": 0.18,
+        "turnoverPct": 0,
+        "totalAssets": 463833595904,
+        "yieldPct": 0.45,
+        "equityHoldingsMetrics": {
+          "priceToEarnings": 27.6,
+          "priceToBook": 8.73
+        },
+        "top10WeightPct": 46.55,
+        "holdings": [
+          {
+            "symbol": "AAPL",
+            "name": "Apple Inc",
+            "weightPct": 8.16
+          },
+          {
+            "symbol": "NVDA",
+            "name": "NVIDIA Corp",
+            "weightPct": 8
+          },
+          {
+            "symbol": "MSFT",
+            "name": "Microsoft Corp",
+            "weightPct": 6.29
+          },
+          {
+            "symbol": "MU",
+            "name": "Micron Technology Inc",
+            "weightPct": 4.47
+          },
+          {
+            "symbol": "AMZN",
+            "name": "Amazon.com Inc",
+            "weightPct": 4.21
+          },
+          {
+            "symbol": "AMD",
+            "name": "Advanced Micro Devices Inc",
+            "weightPct": 3.69
+          },
+          {
+            "symbol": "TSLA",
+            "name": "Tesla Inc",
+            "weightPct": 3.41
+          },
+          {
+            "symbol": "META",
+            "name": "Meta Platforms Inc Class A",
+            "weightPct": 2.97
+          },
+          {
+            "symbol": "WMT",
+            "name": "Walmart Inc",
+            "weightPct": 2.69
+          },
+          {
+            "symbol": "GOOGL",
+            "name": "Alphabet Inc Class A",
+            "weightPct": 2.66
+          }
+        ],
+        "sectors": [
+          {
+            "key": "technology",
+            "weightPct": 58.01
+          },
+          {
+            "key": "communication_services",
+            "weightPct": 11.09
+          },
+          {
+            "key": "consumer_cyclical",
+            "weightPct": 11.04
+          },
+          {
+            "key": "consumer_defensive",
+            "weightPct": 6.79
+          },
+          {
+            "key": "industrials",
+            "weightPct": 5.26
+          },
+          {
+            "key": "healthcare",
+            "weightPct": 4.82
+          },
+          {
+            "key": "utilities",
+            "weightPct": 1.18
+          },
+          {
+            "key": "basic_materials",
+            "weightPct": 1.07
+          },
+          {
+            "key": "energy",
+            "weightPct": 0.51
+          },
+          {
+            "key": "financial_services",
+            "weightPct": 0.22
+          },
+          {
+            "key": "realestate",
+            "weightPct": 0
+          }
+        ],
+        "assetAllocation": {
+          "stockPct": 99.84,
+          "bondPct": 0,
+          "cashPct": 0.16,
+          "otherPct": 0
         }
       }
     }

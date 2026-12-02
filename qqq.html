@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STOCKS // QQQ — Zusammensetzung &amp; Top 10</title>
+    <meta
+      name="description"
+      content="Aktuelle Zusammensetzung, Top 10 Beteiligungen, Sektor-Gewichtung und Kennzahlen für Invesco QQQ Trust (QQQ)."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-symbol="QQQ">
+    <div class="terminal-shell">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <a href="./index.html" class="tactile-btn back-link" aria-label="Zurück zur Übersicht">
+            ← ÜBERSICHT
+          </a>
+          <div>
+            <p class="micro-label">ZUSAMMENSETZUNG // PRODUKT-DETAIL</p>
+            <h1 class="brand-title">STOCKS <span class="brand-slash">//</span> <span id="nav-symbol">QQQ</span></h1>
+          </div>
+        </div>
+
+        <div class="topbar-meta">
+          <nav class="detail-switcher" id="detail-switcher" aria-label="Produkt wechseln">
+            <a href="./bito.html" class="mini-btn switcher-link">BITO</a>
+            <a href="./iefa.html" class="mini-btn switcher-link">IEFA</a>
+            <a href="./iemg.html" class="mini-btn switcher-link">IEMG</a>
+            <a href="./qqq.html" class="mini-btn switcher-link is-active">QQQ</a>
+          </nav>
+          <div class="meta-chip" aria-live="polite">
+            <span class="micro-label">DATENSTAND</span>
+            <span class="mono-value" id="detail-updated">LADE DATEN…</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="panel detail-hero" aria-label="Produktübersicht">
+        <div class="chart-header">
+          <div class="active-instrument">
+            <div class="instrument-tags">
+              <span class="badge-symbol" id="detail-symbol">QQQ</span>
+              <span class="badge-meta" id="detail-exchange">—</span>
+              <span class="badge-meta" id="detail-category">—</span>
+              <a
+                class="badge-official"
+                id="detail-official-link"
+                href="https://www.invesco.com/qqq-etf/en/home.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                INVESCO PRODUKTSEITE ↗
+              </a>
+            </div>
+            <h2 class="instrument-name" id="detail-name">Lade Produktdaten…</h2>
+            <p class="detail-focus" id="detail-focus">—</p>
+          </div>
+
+          <div class="price-readout">
+            <div class="price-main">
+              <span class="currency-prefix" id="detail-currency">USD</span>
+              <span class="hero-price" id="detail-price">—</span>
+            </div>
+            <div class="delta-row">
+              <div class="delta-box">
+                <span class="micro-label">TAG (VS. VORCLOSE)</span>
+                <span class="delta-value" id="detail-day-delta">—</span>
+              </div>
+              <div class="delta-box">
+                <span class="micro-label">YTD PERFORMANCE</span>
+                <span class="delta-value" id="detail-ytd-delta">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-kpi-grid" id="detail-kpi-grid">
+          <div class="stat-cell">
+            <span class="micro-label">KOSTENQUOTE (TER)</span>
+            <span class="stat-val" id="kpi-ter">—</span>
+          </div>
+          <div class="stat-cell">
+            <span class="micro-label">FONDSVOLUMEN (AUM)</span>
+            <span class="stat-val" id="kpi-aum">—</span>
+          </div>
+          <div class="stat-cell">
+            <span class="micro-label">TOP-10-GEWICHTUNG</span>
+            <span class="stat-val" id="kpi-top10">—</span>
+          </div>
+          <div class="stat-cell">
+            <span class="micro-label">RENDITE / YIELD</span>
+            <span class="stat-val" id="kpi-yield">—</span>
+          </div>
+          <div class="stat-cell">
+            <span class="micro-label">KGV / KBV (AKTIEN)</span>
+            <span class="stat-val" id="kpi-valuation">—</span>
+          </div>
+          <div class="stat-cell">
+            <span class="micro-label">52-WOCHEN-SPANNE</span>
+            <span class="stat-val" id="kpi-52w">—</span>
+          </div>
+        </div>
+      </section>
+
+      <main class="composition-grid" aria-label="ETF Zusammensetzung">
+        <section class="panel holdings-panel">
+          <div class="panel-header">
+            <div>
+              <p class="micro-label">AKTUELLE ZUSAMMENSETZUNG</p>
+              <h2 class="panel-title" id="holdings-title">TOP 10 BETEILIGUNGEN</h2>
+            </div>
+            <span class="micro-tag" id="holdings-concentration-tag">KONZENTRATION: —</span>
+          </div>
+
+          <div class="holdings-summary-bar" aria-hidden="true">
+            <div class="holdings-summary-fill" id="holdings-summary-fill"></div>
+          </div>
+          <p class="holdings-caption" id="holdings-caption">—</p>
+
+          <div class="holdings-table-wrap">
+            <table class="holdings-table" id="holdings-table">
+              <thead id="holdings-thead">
+                <tr>
+                  <th>#</th>
+                  <th>TICKER</th>
+                  <th>POSITION / UNTERNEHMEN</th>
+                  <th>ANTEIL</th>
+                </tr>
+              </thead>
+              <tbody id="holdings-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel sectors-panel">
+          <div class="panel-header">
+            <div>
+              <p class="micro-label">STRUKTUR-ANALYSE</p>
+              <h2 class="panel-title" id="sectors-title">SEKTOR-GEWICHTUNG</h2>
+            </div>
+            <span class="micro-tag" id="sectors-tag">GICS SEKTOREN</span>
+          </div>
+
+          <div class="sector-bars" id="sector-bars"></div>
+        </aside>
+      </main>
+
+      <footer class="terminal-footer">
+        <span>STOCKS // QQQ ZUSAMMENSETZUNG</span>
+        <span>QUELLE: YAHOO FINANCE &amp; INVESCO</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/detail.js"></script>
+  </body>
+</html>
