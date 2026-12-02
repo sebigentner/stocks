@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="frost">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KRYO // ETF TRACKER — BITO · IEFA · IEMG · QQQ</title>
+    <meta
+      name="description"
+      content="Kalt-brutalistisches Markt-Terminal für BITO, IEFA, IEMG und QQQ mit Kursverlauf, Zeitraumfiltern, Performance-Matrix und aktuellen News."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="terminal-shell">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="status-led" aria-hidden="true"></span>
+          <div>
+            <p class="micro-label">MARKT-TERMINAL // 04 INSTRUMENTE</p>
+            <h1 class="brand-title">KRYO.ETF<span class="brand-slash">/</span>TRACKER</h1>
+          </div>
+        </div>
+
+        <div class="topbar-meta">
+          <div class="meta-chip" id="sync-status" aria-live="polite">
+            <span class="micro-label">DATENSTAND</span>
+            <span class="mono-value" id="last-updated">LADE DATEN…</span>
+          </div>
+          <button
+            type="button"
+            class="tactile-btn"
+            id="btn-refresh"
+            aria-label="Marktdaten neu laden"
+            title="Snapshot neu laden"
+          >
+            <span aria-hidden="true">↻</span> AKTUALISIEREN
+          </button>
+          <button
+            type="button"
+            class="tactile-btn"
+            id="btn-theme"
+            aria-pressed="false"
+            aria-label="Zwischen kaltem Hell- und Dunkelmodus wechseln"
+          >
+            MODUS: FROST
+          </button>
+        </div>
+      </header>
+
+      <section class="ticker-strip" id="ticker-strip" aria-label="ETF Übersicht">
+        <!-- Populated dynamically for BITO, IEFA, IEMG, QQQ -->
+      </section>
+
+      <main class="cockpit-grid">
+        <section class="panel chart-panel" aria-label="Kursverlauf">
+          <div class="chart-header">
+            <div class="active-instrument">
+              <div class="instrument-tags">
+                <span class="badge-symbol" id="active-symbol">QQQ</span>
+                <span class="badge-meta" id="active-exchange">—</span>
+                <span class="badge-meta" id="active-category">—</span>
+              </div>
+              <h2 class="instrument-name" id="active-name">Lade Instrument…</h2>
+            </div>
+
+            <div class="price-readout">
+              <div class="price-main">
+                <span class="currency-prefix" id="active-currency">USD</span>
+                <span class="hero-price" id="active-price">—</span>
+              </div>
+              <div class="delta-row">
+                <div class="delta-box">
+                  <span class="micro-label">TAG (VS. VORCLOSE)</span>
+                  <span class="delta-value" id="active-day-delta">—</span>
+                </div>
+                <div class="delta-box">
+                  <span class="micro-label" id="period-delta-label">ZEITRAUM</span>
+                  <span class="delta-value" id="active-period-delta">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="filter-group" role="group" aria-label="Zeitraumfilter">
+              <button type="button" class="filter-btn" data-tf="gesamt">GESAMT</button>
+              <button type="button" class="filter-btn" data-tf="ytd">YTD</button>
+              <button type="button" class="filter-btn" data-tf="3m">3 MONATE</button>
+              <button type="button" class="filter-btn" data-tf="1m">1 MONAT</button>
+              <button type="button" class="filter-btn" data-tf="1w">1 WOCHE</button>
+            </div>
+
+            <div class="mode-group">
+              <button
+                type="button"
+                class="tactile-btn"
+                id="btn-compare"
+                aria-pressed="false"
+                title="Alle 4 ETFs prozentual ab Periodenstart vergleichen"
+              >
+                VERGLEICH % [ALLE 4]
+              </button>
+            </div>
+          </div>
+
+          <div class="chart-well">
+            <div class="chart-hud" id="chart-hud">
+              <div class="hud-cell">
+                <span class="micro-label">DATUM</span>
+                <span class="mono-value" id="hud-date">—</span>
+              </div>
+              <div class="hud-cell">
+                <span class="micro-label" id="hud-price-label">KURS</span>
+                <span class="mono-value" id="hud-price">—</span>
+              </div>
+              <div class="hud-cell">
+                <span class="micro-label">AB START</span>
+                <span class="mono-value" id="hud-delta">—</span>
+              </div>
+              <div class="hud-cell" id="hud-range-cell">
+                <span class="micro-label">SPANNE (TIEF / HOCH)</span>
+                <span class="mono-value" id="hud-range">—</span>
+              </div>
+            </div>
+
+            <div class="compare-legend" id="compare-legend" hidden></div>
+
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="price-chart" aria-label="Interaktiver Kurschart"></canvas>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-cell">
+              <span class="micro-label">VORHERIGER SCHLUSS</span>
+              <span class="stat-val" id="stat-prev-close">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="micro-label">TAGESSPANNE</span>
+              <span class="stat-val" id="stat-day-range">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="micro-label">PERIODE TIEF / HOCH</span>
+              <span class="stat-val" id="stat-period-range">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="micro-label">VOLUMEN (LETZTER TAG)</span>
+              <span class="stat-val" id="stat-volume">—</span>
+            </div>
+            <div class="stat-cell stat-cell-wide">
+              <div class="range-header">
+                <span class="micro-label">52-WOCHEN-SPANNE</span>
+                <span class="stat-val" id="stat-52w-text">—</span>
+              </div>
+              <div class="range-track" aria-hidden="true">
+                <div class="range-fill" id="stat-52w-fill"></div>
+                <div class="range-marker" id="stat-52w-marker"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <section class="panel matrix-panel" aria-label="Aktuelle Veränderungen nach Zeitraum">
+            <div class="panel-header">
+              <div>
+                <p class="micro-label">PERFORMANCE-MATRIX</p>
+                <h2 class="panel-title">VERÄNDERUNGEN [%]</h2>
+              </div>
+              <span class="micro-tag">KLICK → FOKUS</span>
+            </div>
+            <div class="matrix-scroll">
+              <table class="matrix-table" id="matrix-table">
+                <thead>
+                  <tr>
+                    <th>ETF</th>
+                    <th>TAG</th>
+                    <th>1W</th>
+                    <th>1M</th>
+                    <th>3M</th>
+                    <th>YTD</th>
+                    <th>GES.</th>
+                  </tr>
+                </thead>
+                <tbody id="matrix-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel news-panel" aria-label="Wichtige News">
+            <div class="panel-header">
+              <div>
+                <p class="micro-label">MARKT-DISPATCH</p>
+                <h2 class="panel-title">WICHTIGE NEWS</h2>
+              </div>
+              <span class="micro-tag" id="news-count">0 MELDUNGEN</span>
+            </div>
+
+            <div class="news-filters" id="news-filters" role="group" aria-label="News nach Ticker filtern">
+              <button type="button" class="mini-btn" data-news="ALL">ALLE</button>
+              <button type="button" class="mini-btn" data-news="BITO">BITO</button>
+              <button type="button" class="mini-btn" data-news="IEFA">IEFA</button>
+              <button type="button" class="mini-btn" data-news="IEMG">IEMG</button>
+              <button type="button" class="mini-btn" data-news="QQQ">QQQ</button>
+            </div>
+
+            <div class="news-list" id="news-list">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="terminal-footer">
+        <span>KRYO.ETF // BITO · IEFA · IEMG · QQQ</span>
+        <span id="footer-source">QUELLE: YAHOO FINANCE SNAPSHOT · TASTEN: [1-4] ETF · [G/Y/D/M/W] FILTER · [V] VERGLEICH</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
