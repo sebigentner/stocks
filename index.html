@@ -254,10 +254,6 @@
       </div>
 
       <div class="hacker-body">
-        <p class="hacker-intro">
-          &gt; LIVE-PROTOKOLL: SO SYNCHRONISIERT DAS TERMINAL MARKTDATEN &amp; SNAPSHOTS SCHRITT FÜR SCHRITT:
-        </p>
-
         <div class="hacker-progress-row" aria-live="polite">
           <div class="hacker-progress-track" aria-hidden="true">
             <div class="hacker-progress-fill" id="sync-progress-fill"></div>
@@ -270,7 +266,7 @@
         </ol>
 
         <div class="hacker-hint" id="sync-terminal-hint">
-          &gt; TIPP: FÜR EINE KOMPLETTE SERVER-NEUGENERIERUNG VON YAHOO FINANCE LÄUFT <code>node scripts/fetch-market-data.mjs</code> IM GITHUB-ACTIONS-CRON (ALLE 30 MIN ZU US-HANDELSZEITEN).
+          cron: <code>*/30 13-22 * * 1-5</code> · <code>node scripts/fetch-market-data.mjs</code>
         </div>
       </div>
 

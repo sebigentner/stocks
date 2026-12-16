@@ -554,30 +554,15 @@ async function runHackerSyncSequence() {
   try {
     const epoch = Date.now();
     appendTerminalLine(logEl, "cmd", "$", `./sync_daemon.sh --target=./data/market-data.json --bust=${epoch}`, true);
+    await sleepMs(160);
+    if (runId !== activeSyncRunId) return;
+
+    appendTerminalLine(logEl, "step", "[01/05]", `INIT   cache-buster ?t=${epoch}`, true);
+    setProgress(15);
     await sleepMs(180);
     if (runId !== activeSyncRunId) return;
 
-    // Step 1
-    appendTerminalLine(
-      logEl,
-      "step",
-      "[01/05]",
-      "INIT_CLIENT_SYNC :: Erzeuge Cache-Buster-Query (?t=<epoch>) & bereite lokalen State vor.",
-      true
-    );
-    setProgress(15);
-    await sleepMs(220);
-    if (runId !== activeSyncRunId) return;
-    appendTerminalLine(logEl, "ok", "[OK]", `Cache-Buster aktiv (?t=${epoch})`, true);
-
-    // Step 2
-    appendTerminalLine(
-      logEl,
-      "step",
-      "[02/05]",
-      "FETCH_SNAPSHOT :: Lade ./data/market-data.json (wird per GitHub Actions via fetch-market-data.mjs von Yahoo Finance erzeugt).",
-      true
-    );
+    appendTerminalLine(logEl, "step", "[02/05]", "FETCH  GET ./data/market-data.json", true);
     setProgress(40);
     const t0 = performance.now();
     const res = await fetch(`./data/market-data.json?t=${epoch}`);
@@ -591,21 +576,10 @@ async function runHackerSyncSequence() {
       logEl,
       "ok",
       "[OK]",
-      `HTTP 200 in ${fetchMs} ms · Quelle: ${payload.source ?? "Yahoo Finance"}`,
+      `200 (${fetchMs} ms) · ${payload.source ?? "Yahoo Finance"}`,
       true
     );
 
-    // Step 3
-    appendTerminalLine(
-      logEl,
-      "step",
-      "[03/05]",
-      "VERIFY_SCHEMA :: Prüfe Instrumente (BITO, IEFA, IEMG, QQQ), Zeitreihen (1W/1M/3M/YTD/GESAMT) & News.",
-      true
-    );
-    setProgress(65);
-    await sleepMs(200);
-    if (runId !== activeSyncRunId) return;
     const symbols = Array.isArray(payload.symbols) ? payload.symbols : [];
     const totalNews = Array.isArray(payload.news) ? payload.news.length : 0;
     const totalPoints = symbols.reduce(
@@ -614,40 +588,34 @@ async function runHackerSyncSequence() {
     );
     appendTerminalLine(
       logEl,
-      "ok",
-      "[OK]",
-      `${symbols.length} ETFs · ${totalPoints} Kurspunkte · ${totalNews} News-Meldungen verifiziert`,
+      "step",
+      "[03/05]",
+      `VERIFY ${symbols.length} ETFs · ${totalPoints} pts · ${totalNews} news`,
       true
     );
+    setProgress(65);
+    await sleepMs(180);
+    if (runId !== activeSyncRunId) return;
 
-    // Step 4
+    state.data = payload;
+    document.getElementById("last-updated").textContent = `${formatIsoToGerman(payload.generatedAt)} UHR`;
+    renderAll();
     appendTerminalLine(
       logEl,
       "step",
       "[04/05]",
-      "REBUILD_DOM :: Aktualisiere Ticker-Strip, Sparklines, High-DPI Kurschart, Matrix & News-Feed.",
+      `RENDER strip · sparklines · chart · matrix · news (${state.activeSymbol}/${state.timeframe.toUpperCase()})`,
       true
     );
     setProgress(88);
-    state.data = payload;
-    document.getElementById("last-updated").textContent = `${formatIsoToGerman(payload.generatedAt)} UHR`;
-    renderAll();
-    await sleepMs(200);
+    await sleepMs(160);
     if (runId !== activeSyncRunId) return;
+
     appendTerminalLine(
       logEl,
       "ok",
-      "[OK]",
-      `UI & Canvas neu gerendert · Aktiver Fokus: ${state.activeSymbol} (${state.timeframe.toUpperCase()})`,
-      true
-    );
-
-    // Step 5
-    appendTerminalLine(
-      logEl,
-      "step",
       "[05/05]",
-      `SYNC_COMMITTED :: Datenstand ${formatIsoToGerman(payload.generatedAt)} UHR — Terminal bereit.`,
+      `READY  stand ${formatIsoToGerman(payload.generatedAt)}`,
       true
     );
     setProgress(100);
@@ -657,7 +625,7 @@ async function runHackerSyncSequence() {
     document.getElementById("last-updated").textContent = `FEHLER (${err.message})`;
     statusPill.classList.add("is-error");
     statusPill.textContent = "[ SYNC FEHLER ]";
-    appendTerminalLine(logEl, "err", "[ERR]", `Sync fehlgeschlagen: ${err.message}`, true);
+    appendTerminalLine(logEl, "err", "[ERR]", err.message, true);
   }
 }
 
