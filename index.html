@@ -265,8 +265,22 @@
           <!-- Populated dynamically during sync -->
         </ol>
 
+        <div class="hacker-pat-bar" id="hacker-pat-bar">
+          <label for="pat-input" class="hacker-pat-label">GH_PAT:</label>
+          <input
+            type="password"
+            id="pat-input"
+            class="hacker-pat-input"
+            placeholder="github_pat_... (nur lokal im Browser)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="mini-btn" id="btn-pat-save">SPEICHERN</button>
+          <button type="button" class="mini-btn" id="btn-pat-clear" hidden>LÖSCHEN</button>
+        </div>
+
         <div class="hacker-hint" id="sync-terminal-hint">
-          cron: <code>*/30 13-22 * * 1-5</code> · <code>node scripts/fetch-market-data.mjs</code>
+          cron: <code>*/30 13-22 * * 1-5</code> · <code>workflow_dispatch</code> (Actions: Write)
         </div>
       </div>
 

@@ -1439,6 +1439,39 @@ dialog.hacker-dialog::backdrop {
   font-family: var(--font-mono);
 }
 
+.hacker-pat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #040705;
+  border: 1.5px solid #1b3b2b;
+}
+
+.hacker-pat-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gain);
+  letter-spacing: 0.06em;
+}
+
+.hacker-pat-input {
+  flex: 1;
+  min-width: 180px;
+  background: #020303;
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-bright);
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  outline: none;
+}
+
+.hacker-pat-input:focus {
+  border-color: var(--gain);
+}
+
 .hacker-actions {
   display: flex;
   flex-wrap: wrap;
