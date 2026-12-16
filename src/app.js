@@ -477,27 +477,77 @@ function renderAll() {
   renderNews();
 }
 
-async function fetchLiveOrSnapshot(bustCache = false) {
-  const qs = bustCache ? `?t=${Date.now()}` : `?t=${Date.now()}`;
+const MARKET_CACHE_KEY = "stocks_market_cache_v1";
+const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function readClientCache() {
   try {
-    const liveRes = await fetch(`./api/market-data${qs}`);
+    const raw = localStorage.getItem(MARKET_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.payload || !parsed?.savedAt) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeClientCache(payload) {
+  try {
+    localStorage.setItem(
+      MARKET_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), payload })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+async function fetchLiveOrSnapshot(forceRefresh = false) {
+  if (!forceRefresh) {
+    const cached = readClientCache();
+    if (cached && Date.now() - cached.savedAt < CLIENT_CACHE_TTL_MS) {
+      return { payload: cached.payload, mode: "cache" };
+    }
+  }
+
+  const liveQs = forceRefresh ? `?force=1&t=${Date.now()}` : `?t=${Date.now()}`;
+  try {
+    const liveRes = await fetch(`./api/market-data${liveQs}`);
     if (liveRes.ok) {
-      return { payload: await liveRes.json(), mode: "live" };
+      const payload = await liveRes.json();
+      writeClientCache(payload);
+      const serverCache = liveRes.headers.get("X-Cache");
+      return { payload, mode: serverCache === "HIT" ? "cache" : "live" };
     }
   } catch {
     // Fall through to static snapshot
   }
-  const snapRes = await fetch(`./data/market-data.json${qs}`);
+
+  const snapRes = await fetch(`./data/market-data.json?t=${Date.now()}`);
   if (!snapRes.ok) {
     throw new Error(`HTTP ${snapRes.status}`);
   }
-  return { payload: await snapRes.json(), mode: "snapshot" };
+  const payload = await snapRes.json();
+  writeClientCache(payload);
+  return { payload, mode: "snapshot" };
 }
 
-async function loadData(bustCache = false) {
+async function loadData(forceRefresh = false) {
   const statusEl = document.getElementById("last-updated");
-  statusEl.textContent = "SYNCHRONISIERE…";
-  const { payload } = await fetchLiveOrSnapshot(bustCache);
+  const stale = !forceRefresh ? readClientCache() : null;
+  if (stale?.payload) {
+    state.data = stale.payload;
+    statusEl.textContent = `${formatIsoToGerman(stale.payload.generatedAt)} UHR`;
+    renderAll();
+    if (Date.now() - stale.savedAt < CLIENT_CACHE_TTL_MS) {
+      return stale.payload;
+    }
+  } else {
+    statusEl.textContent = "SYNCHRONISIERE…";
+  }
+
+  const { payload } = await fetchLiveOrSnapshot(forceRefresh);
   state.data = payload;
   statusEl.textContent = `${formatIsoToGerman(state.data.generatedAt)} UHR`;
   renderAll();

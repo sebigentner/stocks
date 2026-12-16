@@ -322,19 +322,47 @@ function renderComposition(ticker) {
   }
 }
 
+const MARKET_CACHE_KEY = "stocks_market_cache_v1";
+const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+async function loadDetailMarketData() {
+  try {
+    const raw = localStorage.getItem(MARKET_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.payload && Date.now() - parsed.savedAt < CLIENT_CACHE_TTL_MS) {
+        return parsed.payload;
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  let res;
+  try {
+    res = await fetch(`./api/market-data?t=${Date.now()}`);
+  } catch {
+    res = null;
+  }
+  if (!res || !res.ok) {
+    res = await fetch(`./data/market-data.json?t=${Date.now()}`);
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const payload = await res.json();
+  try {
+    localStorage.setItem(
+      MARKET_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), payload })
+    );
+  } catch {
+    // Ignore quota errors
+  }
+  return payload;
+}
+
 async function init() {
   try {
-    let res;
-    try {
-      res = await fetch(`./api/market-data?t=${Date.now()}`);
-    } catch {
-      res = null;
-    }
-    if (!res || !res.ok) {
-      res = await fetch(`./data/market-data.json?t=${Date.now()}`);
-    }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await loadDetailMarketData();
     const symbol = resolveTargetSymbol(data.symbols);
     const ticker = data.tickers[symbol];
 

@@ -9,6 +9,31 @@ import { fetchAllMarketData } from "./fetch-market-data.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT || 8765);
 const HOST = "127.0.0.1";
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+let cachedPayload = null;
+let cachedAt = 0;
+let inFlightFetch = null;
+
+async function getLiveMarketData(force = false) {
+  const isFresh = cachedPayload && Date.now() - cachedAt < CACHE_TTL_MS;
+  if (!force && isFresh) {
+    return { payload: cachedPayload, cacheState: "HIT" };
+  }
+  if (!inFlightFetch) {
+    inFlightFetch = fetchAllMarketData({ quiet: true })
+      .then((payload) => {
+        cachedPayload = payload;
+        cachedAt = Date.now();
+        return payload;
+      })
+      .finally(() => {
+        inFlightFetch = null;
+      });
+  }
+  const payload = await inFlightFetch;
+  return { payload, cacheState: "MISS" };
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -21,14 +46,17 @@ const MIME = {
 };
 
 const server = createServer(async (req, res) => {
-  const urlPath = (req.url || "/").split("?")[0];
+  const reqUrl = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+  const urlPath = reqUrl.pathname;
 
   if (urlPath === "/api/market-data") {
     try {
-      const payload = await fetchAllMarketData({ quiet: true });
+      const force = reqUrl.searchParams.get("force") === "1";
+      const { payload, cacheState } = await getLiveMarketData(force);
       res.writeHead(200, {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
+        "X-Cache": cacheState,
       });
       res.end(JSON.stringify(payload));
     } catch (err) {
