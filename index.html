@@ -244,6 +244,46 @@
       </footer>
     </div>
 
+    <dialog id="sync-dialog" class="hacker-dialog" closedby="any" aria-labelledby="sync-dialog-title">
+      <div class="hacker-chrome">
+        <div class="hacker-chrome-left">
+          <span class="hacker-led" aria-hidden="true"></span>
+          <h1 id="sync-dialog-title" class="hacker-title">ROOT@STOCKS://SYNC_DAEMON.SH</h1>
+        </div>
+        <span class="hacker-status-pill" id="sync-overall-status">[ STANDBY ]</span>
+      </div>
+
+      <div class="hacker-body">
+        <p class="hacker-intro">
+          &gt; LIVE-PROTOKOLL: SO SYNCHRONISIERT DAS TERMINAL MARKTDATEN &amp; SNAPSHOTS SCHRITT FÜR SCHRITT:
+        </p>
+
+        <div class="hacker-progress-row" aria-live="polite">
+          <div class="hacker-progress-track" aria-hidden="true">
+            <div class="hacker-progress-fill" id="sync-progress-fill"></div>
+          </div>
+          <span class="hacker-progress-text" id="sync-progress-text">0%</span>
+        </div>
+
+        <ol class="hacker-log" id="sync-terminal-log" aria-live="polite">
+          <!-- Populated dynamically during sync -->
+        </ol>
+
+        <div class="hacker-hint" id="sync-terminal-hint">
+          &gt; TIPP: FÜR EINE KOMPLETTE SERVER-NEUGENERIERUNG VON YAHOO FINANCE LÄUFT <code>node scripts/fetch-market-data.mjs</code> IM GITHUB-ACTIONS-CRON (ALLE 30 MIN ZU US-HANDELSZEITEN).
+        </div>
+      </div>
+
+      <form method="dialog" class="hacker-actions">
+        <button type="button" class="tactile-btn hacker-btn-rerun" id="btn-sync-rerun">
+          ↻ ERNEUT SYNCEN
+        </button>
+        <button type="submit" value="close" class="tactile-btn hacker-btn-close" autofocus>
+          TERMINAL SCHLIESSEN [ESC]
+        </button>
+      </form>
+    </dialog>
+
     <script type="module" src="./src/app.js"></script>
   </body>
 </html>

@@ -3,10 +3,10 @@
  */
 
 export const TICKER_COLORS = {
-  BITO: "#38bdf8",
-  IEFA: "#2dd4bf",
-  IEMG: "#a78bfa",
-  QQQ: "#f8fafc",
+  BITO: "#cbd5e1",
+  IEFA: "#94a3b8",
+  IEMG: "#64748b",
+  QQQ: "#ffffff",
 };
 
 function readCssVar(name) {
@@ -36,6 +36,9 @@ export function drawSparkline(canvas, points, isPositive) {
   const plotH = height - pad * 2;
 
   const color = isPositive ? readCssVar("--gain") : readCssVar("--loss");
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 7;
   ctx.beginPath();
   values.forEach((val, idx) => {
     const x = pad + (idx / (values.length - 1)) * plotW;
@@ -44,8 +47,9 @@ export function drawSparkline(canvas, points, isPositive) {
     else ctx.lineTo(x, y);
   });
   ctx.strokeStyle = color;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.8;
   ctx.stroke();
+  ctx.restore();
 
   const lastX = pad + plotW;
   const lastY = pad + plotH - ((values[values.length - 1] - min) / span) * plotH;
@@ -212,11 +216,11 @@ export class PriceChart {
       ctx.fillText(label, x, padTop + plotH + 8);
     }
 
-    // Translucent cold wash under curve
+    // Translucent dark wash under curve
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
     grad.addColorStop(
       0,
-      endVal >= startVal ? "rgba(34, 197, 94, 0.22)" : "rgba(244, 63, 94, 0.22)"
+      endVal >= startVal ? "rgba(74, 222, 128, 0.14)" : "rgba(248, 113, 113, 0.14)"
     );
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
@@ -233,7 +237,10 @@ export class PriceChart {
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Main price line
+    // Main price line with neon glow
+    ctx.save();
+    ctx.shadowColor = lineColor;
+    ctx.shadowBlur = 11;
     ctx.beginPath();
     points.forEach((p, idx) => {
       const x = toX(idx);
@@ -242,8 +249,9 @@ export class PriceChart {
       else ctx.lineTo(x, y);
     });
     ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
+    ctx.restore();
 
     // Active crosshair or latest endpoint square
     const focusIdx = this.hoverIndex !== null ? this.hoverIndex : points.length - 1;
@@ -353,10 +361,13 @@ export class PriceChart {
       ctx.fillText(label, x, padTop + plotH + 8);
     }
 
-    // Series lines
+    // Series lines with neon glow
     for (const sym of symbols) {
       const pts = alignedSeries[sym];
       const color = palette[sym] || ink;
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 9;
       ctx.beginPath();
       pts.forEach((p, idx) => {
         const x = toX(idx);
@@ -365,8 +376,9 @@ export class PriceChart {
         else ctx.lineTo(x, y);
       });
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
+      ctx.restore();
 
       const focusIdx = this.hoverIndex !== null ? this.hoverIndex : count - 1;
       const fx = toX(focusIdx);

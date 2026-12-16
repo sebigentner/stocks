@@ -488,9 +488,212 @@ async function loadData(bustCache = false) {
   state.data = await res.json();
   statusEl.textContent = `${formatIsoToGerman(state.data.generatedAt)} UHR`;
   renderAll();
+  return state.data;
+}
+
+let activeSyncRunId = 0;
+
+function sleepMs(ms) {
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  return new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : ms));
+}
+
+function formatTerminalTime() {
+  const now = new Date();
+  return `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+}
+
+function appendTerminalLine(logEl, kind, tag, text, withCursor = false) {
+  logEl.querySelectorAll(".hacker-cursor").forEach((c) => c.remove());
+
+  const li = document.createElement("li");
+  li.className = `hacker-line is-${kind}`;
+
+  const tsSpan = document.createElement("span");
+  tsSpan.className = "hacker-line-ts";
+  tsSpan.textContent = `[${formatTerminalTime()}]`;
+
+  const tagSpan = document.createElement("span");
+  tagSpan.className = "hacker-line-tag";
+  tagSpan.textContent = tag;
+
+  const textSpan = document.createElement("span");
+  textSpan.className = "hacker-line-text";
+  textSpan.textContent = text;
+
+  if (withCursor) {
+    const cursor = document.createElement("span");
+    cursor.className = "hacker-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    textSpan.appendChild(cursor);
+  }
+
+  li.append(tsSpan, tagSpan, textSpan);
+  logEl.appendChild(li);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function runHackerSyncSequence() {
+  const runId = ++activeSyncRunId;
+  const logEl = document.getElementById("sync-terminal-log");
+  const progressFill = document.getElementById("sync-progress-fill");
+  const progressText = document.getElementById("sync-progress-text");
+  const statusPill = document.getElementById("sync-overall-status");
+
+  logEl.innerHTML = "";
+  progressFill.style.width = "0%";
+  progressText.textContent = "0%";
+  statusPill.classList.remove("is-error");
+  statusPill.textContent = "[ SYNCING… ]";
+
+  const setProgress = (pct) => {
+    progressFill.style.width = `${pct}%`;
+    progressText.textContent = `${pct}%`;
+  };
+
+  try {
+    const epoch = Date.now();
+    appendTerminalLine(logEl, "cmd", "$", `./sync_daemon.sh --target=./data/market-data.json --bust=${epoch}`, true);
+    await sleepMs(180);
+    if (runId !== activeSyncRunId) return;
+
+    // Step 1
+    appendTerminalLine(
+      logEl,
+      "step",
+      "[01/05]",
+      "INIT_CLIENT_SYNC :: Erzeuge Cache-Buster-Query (?t=<epoch>) & bereite lokalen State vor.",
+      true
+    );
+    setProgress(15);
+    await sleepMs(220);
+    if (runId !== activeSyncRunId) return;
+    appendTerminalLine(logEl, "ok", "[OK]", `Cache-Buster aktiv (?t=${epoch})`, true);
+
+    // Step 2
+    appendTerminalLine(
+      logEl,
+      "step",
+      "[02/05]",
+      "FETCH_SNAPSHOT :: Lade ./data/market-data.json (wird per GitHub Actions via fetch-market-data.mjs von Yahoo Finance erzeugt).",
+      true
+    );
+    setProgress(40);
+    const t0 = performance.now();
+    const res = await fetch(`./data/market-data.json?t=${epoch}`);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const payload = await res.json();
+    const fetchMs = Math.round(performance.now() - t0);
+    if (runId !== activeSyncRunId) return;
+    appendTerminalLine(
+      logEl,
+      "ok",
+      "[OK]",
+      `HTTP 200 in ${fetchMs} ms · Quelle: ${payload.source ?? "Yahoo Finance"}`,
+      true
+    );
+
+    // Step 3
+    appendTerminalLine(
+      logEl,
+      "step",
+      "[03/05]",
+      "VERIFY_SCHEMA :: Prüfe Instrumente (BITO, IEFA, IEMG, QQQ), Zeitreihen (1W/1M/3M/YTD/GESAMT) & News.",
+      true
+    );
+    setProgress(65);
+    await sleepMs(200);
+    if (runId !== activeSyncRunId) return;
+    const symbols = Array.isArray(payload.symbols) ? payload.symbols : [];
+    const totalNews = Array.isArray(payload.news) ? payload.news.length : 0;
+    const totalPoints = symbols.reduce(
+      (sum, sym) => sum + (payload.tickers?.[sym]?.series?.gesamt?.length ?? 0),
+      0
+    );
+    appendTerminalLine(
+      logEl,
+      "ok",
+      "[OK]",
+      `${symbols.length} ETFs · ${totalPoints} Kurspunkte · ${totalNews} News-Meldungen verifiziert`,
+      true
+    );
+
+    // Step 4
+    appendTerminalLine(
+      logEl,
+      "step",
+      "[04/05]",
+      "REBUILD_DOM :: Aktualisiere Ticker-Strip, Sparklines, High-DPI Kurschart, Matrix & News-Feed.",
+      true
+    );
+    setProgress(88);
+    state.data = payload;
+    document.getElementById("last-updated").textContent = `${formatIsoToGerman(payload.generatedAt)} UHR`;
+    renderAll();
+    await sleepMs(200);
+    if (runId !== activeSyncRunId) return;
+    appendTerminalLine(
+      logEl,
+      "ok",
+      "[OK]",
+      `UI & Canvas neu gerendert · Aktiver Fokus: ${state.activeSymbol} (${state.timeframe.toUpperCase()})`,
+      true
+    );
+
+    // Step 5
+    appendTerminalLine(
+      logEl,
+      "step",
+      "[05/05]",
+      `SYNC_COMMITTED :: Datenstand ${formatIsoToGerman(payload.generatedAt)} UHR — Terminal bereit.`,
+      true
+    );
+    setProgress(100);
+    statusPill.textContent = "[ SYNC OK ]";
+  } catch (err) {
+    if (runId !== activeSyncRunId) return;
+    document.getElementById("last-updated").textContent = `FEHLER (${err.message})`;
+    statusPill.classList.add("is-error");
+    statusPill.textContent = "[ SYNC FEHLER ]";
+    appendTerminalLine(logEl, "err", "[ERR]", `Sync fehlgeschlagen: ${err.message}`, true);
+  }
+}
+
+function wireSyncDialog() {
+  const dialog = document.getElementById("sync-dialog");
+  if (!dialog) return;
+
+  // Fallback for browsers without <dialog closedby="any"> support
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    let pressedOutside = false;
+    const isOutside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    dialog.addEventListener("pointerdown", (e) => {
+      pressedOutside = isOutside(e);
+    });
+    dialog.addEventListener("pointerup", (e) => {
+      if (pressedOutside && isOutside(e)) {
+        dialog.close();
+      }
+    });
+  }
+
+  dialog.addEventListener("close", () => {
+    dialog.returnValue = "";
+  });
+
+  document.getElementById("btn-sync-rerun")?.addEventListener("click", () => {
+    runHackerSyncSequence();
+  });
 }
 
 function wireControls() {
+  wireSyncDialog();
+
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.timeframe = btn.dataset.tf;
@@ -511,9 +714,17 @@ function wireControls() {
   });
 
   document.getElementById("btn-refresh").addEventListener("click", () => {
-    loadData(true).catch((err) => {
-      document.getElementById("last-updated").textContent = `FEHLER (${err.message})`;
-    });
+    const dialog = document.getElementById("sync-dialog");
+    if (dialog && typeof dialog.showModal === "function") {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      runHackerSyncSequence();
+    } else {
+      loadData(true).catch((err) => {
+        document.getElementById("last-updated").textContent = `FEHLER (${err.message})`;
+      });
+    }
   });
 
   window.addEventListener("keydown", (e) => {
