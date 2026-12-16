@@ -324,7 +324,15 @@ function renderComposition(ticker) {
 
 async function init() {
   try {
-    const res = await fetch("./data/market-data.json");
+    let res;
+    try {
+      res = await fetch(`./api/market-data?t=${Date.now()}`);
+    } catch {
+      res = null;
+    }
+    if (!res || !res.ok) {
+      res = await fetch(`./data/market-data.json?t=${Date.now()}`);
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const symbol = resolveTargetSymbol(data.symbols);

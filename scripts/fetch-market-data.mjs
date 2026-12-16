@@ -460,13 +460,13 @@ async function fetchComposition(symbol, session) {
   };
 }
 
-async function main() {
+export async function fetchAllMarketData({ quiet = false } = {}) {
   const tickers = {};
   const allNews = [];
   const session = await getYahooCrumbSession();
 
   for (const tickerMeta of TICKERS) {
-    process.stdout.write(`Fetching ${tickerMeta.symbol}... `);
+    if (!quiet) process.stdout.write(`Fetching ${tickerMeta.symbol}... `);
     const tickerData = await fetchTickerData(tickerMeta);
     await sleep(200);
     const composition = await fetchComposition(tickerMeta.symbol, session);
@@ -478,9 +478,11 @@ async function main() {
       composition,
     };
     allNews.push(...newsItems);
-    console.log(
-      `OK ($${tickerData.price}, ${tickerData.dayChangePct >= 0 ? "+" : ""}${tickerData.dayChangePct}%, ${composition.holdings.length} holdings, ${newsItems.length} news)`
-    );
+    if (!quiet) {
+      console.log(
+        `OK ($${tickerData.price}, ${tickerData.dayChangePct >= 0 ? "+" : ""}${tickerData.dayChangePct}%, ${composition.holdings.length} holdings, ${newsItems.length} news)`
+      );
+    }
   }
 
   // Deduplicate news by link/id and sort newest first
@@ -493,7 +495,7 @@ async function main() {
     dedupedNews.push(item);
   }
 
-  const payload = {
+  return {
     generatedAt: new Date().toISOString(),
     source: "Yahoo Finance (v8/chart & v1/search)",
     symbols: TICKERS.map((t) => t.symbol),
@@ -501,13 +503,18 @@ async function main() {
     tickers,
     news: dedupedNews,
   };
-
-  await mkdir(dirname(OUTPUT_PATH), { recursive: true });
-  await writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2), "utf8");
-  console.log(`Wrote ${OUTPUT_PATH} (${dedupedNews.length} unique news items)`);
 }
 
-main().catch((err) => {
-  console.error("Failed to fetch market data:", err);
-  process.exit(1);
-});
+async function main() {
+  const payload = await fetchAllMarketData();
+  await mkdir(dirname(OUTPUT_PATH), { recursive: true });
+  await writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2), "utf8");
+  console.log(`Wrote ${OUTPUT_PATH} (${payload.news.length} unique news items)`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error("Failed to fetch market data:", err);
+    process.exit(1);
+  });
+}

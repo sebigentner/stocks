@@ -477,15 +477,28 @@ function renderAll() {
   renderNews();
 }
 
+async function fetchLiveOrSnapshot(bustCache = false) {
+  const qs = bustCache ? `?t=${Date.now()}` : `?t=${Date.now()}`;
+  try {
+    const liveRes = await fetch(`./api/market-data${qs}`);
+    if (liveRes.ok) {
+      return { payload: await liveRes.json(), mode: "live" };
+    }
+  } catch {
+    // Fall through to static snapshot
+  }
+  const snapRes = await fetch(`./data/market-data.json${qs}`);
+  if (!snapRes.ok) {
+    throw new Error(`HTTP ${snapRes.status}`);
+  }
+  return { payload: await snapRes.json(), mode: "snapshot" };
+}
+
 async function loadData(bustCache = false) {
   const statusEl = document.getElementById("last-updated");
   statusEl.textContent = "SYNCHRONISIERE…";
-  const url = bustCache ? `./data/market-data.json?t=${Date.now()}` : "./data/market-data.json";
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  state.data = await res.json();
+  const { payload } = await fetchLiveOrSnapshot(bustCache);
+  state.data = payload;
   statusEl.textContent = `${formatIsoToGerman(state.data.generatedAt)} UHR`;
   renderAll();
   return state.data;
@@ -533,108 +546,12 @@ function appendTerminalLine(logEl, kind, tag, text, withCursor = false) {
   logEl.scrollTop = logEl.scrollHeight;
 }
 
-const GH_REPO = "sebigentner/stocks";
-const GH_WORKFLOW = "deploy-pages.yml";
-const PAT_STORAGE_KEY = "stocks_gh_pat";
-
-function getStoredPat() {
-  try {
-    return localStorage.getItem(PAT_STORAGE_KEY)?.trim() || "";
-  } catch {
-    return "";
-  }
-}
-
-function updatePatBarUi() {
-  const input = document.getElementById("pat-input");
-  const clearBtn = document.getElementById("btn-pat-clear");
-  const pat = getStoredPat();
-  if (!input || !clearBtn) return;
-  if (pat) {
-    input.value = "";
-    input.placeholder = "PAT aktiv (gespeichert in localStorage)";
-    clearBtn.hidden = false;
-  } else {
-    input.placeholder = "github_pat_... (nur lokal im Browser)";
-    clearBtn.hidden = true;
-  }
-}
-
-async function triggerAndWaitWorkflow(pat, logEl, runId, setProgress) {
-  const headers = {
-    Accept: "application/vnd.github+json",
-    Authorization: `Bearer ${pat}`,
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
-  const startedAt = Date.now() - 15000;
-
-  const dispatchRes = await fetch(
-    `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`,
-    {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: "main" }),
-    }
-  );
-  if (!dispatchRes.ok) {
-    throw new Error(`GitHub Dispatch HTTP ${dispatchRes.status}`);
-  }
-  appendTerminalLine(logEl, "ok", "[OK]", "workflow_dispatch akzeptiert (204)", true);
-  setProgress(30);
-
-  let targetRun = null;
-  let lastStatus = "";
-  for (let attempt = 0; attempt < 45; attempt += 1) {
-    await sleepMs(2500);
-    if (runId !== activeSyncRunId) return null;
-
-    const runsRes = await fetch(
-      `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?event=workflow_dispatch&per_page=5`,
-      { headers }
-    );
-    if (!runsRes.ok) {
-      throw new Error(`Actions Poll HTTP ${runsRes.status}`);
-    }
-    const runsData = await runsRes.json();
-    const candidate = (runsData.workflow_runs || []).find(
-      (r) => new Date(r.created_at).getTime() >= startedAt
-    );
-
-    if (candidate) {
-      targetRun = candidate;
-      const stateLabel = candidate.conclusion
-        ? `${candidate.status}:${candidate.conclusion}`
-        : candidate.status;
-      if (stateLabel !== lastStatus) {
-        lastStatus = stateLabel;
-        appendTerminalLine(
-          logEl,
-          candidate.status === "completed" ? "ok" : "step",
-          "[CI]",
-          `run #${candidate.run_number ?? candidate.id} -> ${stateLabel}`,
-          true
-        );
-      }
-      if (candidate.status === "in_progress") setProgress(55);
-      if (candidate.status === "completed") {
-        if (candidate.conclusion !== "success") {
-          throw new Error(`Workflow beendet mit ${candidate.conclusion}`);
-        }
-        setProgress(75);
-        return candidate;
-      }
-    }
-  }
-  throw new Error("Workflow-Timeout (>110s)");
-}
-
 async function runHackerSyncSequence() {
   const runId = ++activeSyncRunId;
   const logEl = document.getElementById("sync-terminal-log");
   const progressFill = document.getElementById("sync-progress-fill");
   const progressText = document.getElementById("sync-progress-text");
   const statusPill = document.getElementById("sync-overall-status");
-  const pat = getStoredPat();
 
   logEl.innerHTML = "";
   progressFill.style.width = "0%";
@@ -649,56 +566,28 @@ async function runHackerSyncSequence() {
 
   try {
     const epoch = Date.now();
-    appendTerminalLine(
-      logEl,
-      "cmd",
-      "$",
-      pat
-        ? `./sync_daemon.sh --mode=repo-push --target=${GH_REPO}`
-        : `./sync_daemon.sh --mode=snapshot --bust=${epoch}`,
-      true
-    );
+    appendTerminalLine(logEl, "cmd", "$", `./sync_daemon.sh --source=live --bust=${epoch}`, true);
+    await sleepMs(120);
+    if (runId !== activeSyncRunId) return;
+
+    appendTerminalLine(logEl, "step", "[01/05]", `INIT   cache-buster ?t=${epoch}`, true);
+    setProgress(15);
     await sleepMs(140);
     if (runId !== activeSyncRunId) return;
 
-    let dataUrl = `./data/market-data.json?t=${epoch}`;
-    let fetchOptions = {};
-    if (pat) {
-      appendTerminalLine(logEl, "step", "[01/05]", `DISPATCH ${GH_WORKFLOW} (ref=main)`, true);
-      setProgress(15);
-      await triggerAndWaitWorkflow(pat, logEl, runId, setProgress);
-      if (runId !== activeSyncRunId) return;
-      dataUrl = `https://api.github.com/repos/${GH_REPO}/contents/data/market-data.json?ref=main&t=${Date.now()}`;
-      fetchOptions = {
-        headers: {
-          Accept: "application/vnd.github.raw+json",
-          Authorization: `Bearer ${pat}`,
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
-      };
-      appendTerminalLine(logEl, "step", "[02/05]", "FETCH  GitHub API contents/data/market-data.json", true);
-    } else {
-      appendTerminalLine(logEl, "step", "[01/05]", `INIT   cache-buster ?t=${epoch}`, true);
-      setProgress(15);
-      await sleepMs(160);
-      if (runId !== activeSyncRunId) return;
-      appendTerminalLine(logEl, "step", "[02/05]", "FETCH  GET ./data/market-data.json", true);
-      setProgress(40);
-    }
-
+    appendTerminalLine(logEl, "step", "[02/05]", "FETCH  GET /api/market-data (Yahoo Finance live)", true);
+    setProgress(40);
     const t0 = performance.now();
-    const res = await fetch(dataUrl, fetchOptions);
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    const payload = await res.json();
+    const { payload, mode } = await fetchLiveOrSnapshot(true);
     const fetchMs = Math.round(performance.now() - t0);
     if (runId !== activeSyncRunId) return;
     appendTerminalLine(
       logEl,
       "ok",
       "[OK]",
-      `200 (${fetchMs} ms) · ${payload.source ?? "Yahoo Finance"}`,
+      mode === "live"
+        ? `200 LIVE (${fetchMs} ms) · ${payload.source ?? "Yahoo Finance"}`
+        : `200 SNAPSHOT (${fetchMs} ms) · ./data/market-data.json`,
       true
     );
 
@@ -715,8 +604,8 @@ async function runHackerSyncSequence() {
       `VERIFY ${symbols.length} ETFs · ${totalPoints} pts · ${totalNews} news`,
       true
     );
-    setProgress(82);
-    await sleepMs(160);
+    setProgress(75);
+    await sleepMs(140);
     if (runId !== activeSyncRunId) return;
 
     state.data = payload;
@@ -729,17 +618,15 @@ async function runHackerSyncSequence() {
       `RENDER strip · sparklines · chart · matrix · news (${state.activeSymbol}/${state.timeframe.toUpperCase()})`,
       true
     );
-    setProgress(94);
-    await sleepMs(140);
+    setProgress(92);
+    await sleepMs(120);
     if (runId !== activeSyncRunId) return;
 
     appendTerminalLine(
       logEl,
       "ok",
       "[05/05]",
-      pat
-        ? `READY  repo + UI synced (${formatIsoToGerman(payload.generatedAt)})`
-        : `READY  stand ${formatIsoToGerman(payload.generatedAt)} (für Repo-Commit GH_PAT setzen)`,
+      `READY  ${mode} stand ${formatIsoToGerman(payload.generatedAt)}`,
       true
     );
     setProgress(100);
@@ -756,21 +643,6 @@ async function runHackerSyncSequence() {
 function wireSyncDialog() {
   const dialog = document.getElementById("sync-dialog");
   if (!dialog) return;
-
-  updatePatBarUi();
-
-  document.getElementById("btn-pat-save")?.addEventListener("click", () => {
-    const input = document.getElementById("pat-input");
-    const val = input?.value?.trim();
-    if (!val) return;
-    localStorage.setItem(PAT_STORAGE_KEY, val);
-    updatePatBarUi();
-  });
-
-  document.getElementById("btn-pat-clear")?.addEventListener("click", () => {
-    localStorage.removeItem(PAT_STORAGE_KEY);
-    updatePatBarUi();
-  });
 
   // Fallback for browsers without <dialog closedby="any"> support
   if (!("closedBy" in HTMLDialogElement.prototype)) {
