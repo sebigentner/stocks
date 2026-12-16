@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T10:59:47.583Z",
+  "generatedAt": "2026-12-16T13:14:32.361Z",
   "source": "Yahoo Finance (v8/chart & v1/search)",
   "symbols": [
     "BITO",
@@ -17459,6 +17459,42 @@
   },
   "news": [
     {
+      "id": "417a5399-fd05-38b5-bada-0c28cc5c78fb",
+      "symbol": "QQQ",
+      "relatedTickers": [
+        "COIN",
+        "AAPL",
+        "NVDA",
+        "TSLA",
+        "MSFT",
+        "SPY",
+        "QQQ",
+        "HOOD"
+      ],
+      "title": "US Traders Can Now Bet on Apple, Nvidia and 55 More Stocks and ETFs Through Coinbase Perps",
+      "publisher": "Unchained",
+      "link": "https://finance.yahoo.com/markets/options/articles/us-traders-now-bet-apple-114558011.html",
+      "publishedAt": 1797421558,
+      "type": "STORY"
+    },
+    {
+      "id": "fa7d819f-f233-3bb5-a622-92b6f8d19b4b",
+      "symbol": "QQQ",
+      "relatedTickers": [
+        "JPY=X",
+        "^IXIC",
+        "QQQ",
+        "SPY",
+        "FXY",
+        "EWJ"
+      ],
+      "title": "The Yen Is Near 160 Again. In 2024, The Nasdaq Fell 7.7% In A Week",
+      "publisher": "Trefis",
+      "link": "https://finance.yahoo.com/markets/currencies/articles/yen-near-160-again-2024-110417771.html",
+      "publishedAt": 1797419057,
+      "type": "STORY"
+    },
+    {
       "id": "6a0ec29a-7d21-3874-8f8a-0e3a93563a31",
       "symbol": "QQQ",
       "relatedTickers": [
@@ -17571,54 +17607,6 @@
       "publisher": "CryptoProwl",
       "link": "https://finance.yahoo.com/markets/options/articles/coinbase-launches-u-stock-perps-161300233.html",
       "publishedAt": 1797351180,
-      "type": "STORY"
-    },
-    {
-      "id": "d4ffb5cb-81d6-34e8-87cb-71d7fad9a674",
-      "symbol": "QQQ",
-      "relatedTickers": [
-        "BUG",
-        "S",
-        "QQQ",
-        "NTSK",
-        "S\nNASDAQ",
-        "AMZN",
-        "AAPL",
-        "GOOG",
-        "META",
-        "MSFT",
-        "ORCL",
-        "NET",
-        "ANT",
-        "holdings",
-        "FTNT",
-        "PANW",
-        "ZS",
-        "chart",
-        "earnings",
-        "forecast"
-      ],
-      "title": "Cybersecurity Is Defying the Tech Sell-Off: 3 Ways to Play It in 2027",
-      "publisher": "MarketBeat",
-      "link": "https://finance.yahoo.com/markets/stocks/articles/cybersecurity-defying-tech-sell-off-153500468.html",
-      "publishedAt": 1797348900,
-      "type": "STORY"
-    },
-    {
-      "id": "716125fd-64f5-339f-b0a7-138866393214",
-      "symbol": "QQQ",
-      "relatedTickers": [
-        "NVDA",
-        "ORCL",
-        "QQQ",
-        "^VIX",
-        "^DJI",
-        "SPY"
-      ],
-      "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors at the Opening Bell",
-      "publisher": "24/7 Wall St.",
-      "link": "https://finance.yahoo.com/markets/options/articles/vix-today-wall-street-fear-143432852.html",
-      "publishedAt": 1797345272,
       "type": "STORY"
     },
     {
