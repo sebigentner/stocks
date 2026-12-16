@@ -75,6 +75,27 @@ function formatIsoToGerman(isoString) {
   )}:${pad2(d.getMinutes())}`;
 }
 
+function formatRelativeAge(isoString) {
+  const ts = new Date(isoString).getTime();
+  if (Number.isNaN(ts)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return "gerade eben";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `vor ${diffMin} Min.`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `vor ${diffHr} Std.`;
+  return `vor ${Math.floor(diffHr / 24)} T.`;
+}
+
+function updateDataTimestampUi(isoString) {
+  const statusEl = document.getElementById("last-updated");
+  if (!statusEl || !isoString) return;
+  const age = formatRelativeAge(isoString);
+  statusEl.textContent = age
+    ? `${formatIsoToGerman(isoString)} UHR (${age})`
+    : `${formatIsoToGerman(isoString)} UHR`;
+}
+
 function formatPrice(val) {
   return `$${Number(val).toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -538,7 +559,7 @@ async function loadData(forceRefresh = false) {
   const stale = !forceRefresh ? readClientCache() : null;
   if (stale?.payload) {
     state.data = stale.payload;
-    statusEl.textContent = `${formatIsoToGerman(stale.payload.generatedAt)} UHR`;
+    updateDataTimestampUi(stale.payload.generatedAt);
     renderAll();
     if (Date.now() - stale.savedAt < CLIENT_CACHE_TTL_MS) {
       return stale.payload;
@@ -549,7 +570,7 @@ async function loadData(forceRefresh = false) {
 
   const { payload } = await fetchLiveOrSnapshot(forceRefresh);
   state.data = payload;
-  statusEl.textContent = `${formatIsoToGerman(state.data.generatedAt)} UHR`;
+  updateDataTimestampUi(state.data.generatedAt);
   renderAll();
   return state.data;
 }
@@ -659,7 +680,7 @@ async function runHackerSyncSequence() {
     if (runId !== activeSyncRunId) return;
 
     state.data = payload;
-    document.getElementById("last-updated").textContent = `${formatIsoToGerman(payload.generatedAt)} UHR`;
+    updateDataTimestampUi(payload.generatedAt);
     renderAll();
     appendTerminalLine(
       logEl,
@@ -779,6 +800,11 @@ function wireControls() {
 async function init() {
   chart = new PriceChart(document.getElementById("price-chart"), updateHud);
   wireControls();
+  setInterval(() => {
+    if (state.data?.generatedAt) {
+      updateDataTimestampUi(state.data.generatedAt);
+    }
+  }, 15000);
   try {
     await loadData(false);
   } catch (err) {

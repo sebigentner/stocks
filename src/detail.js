@@ -65,6 +65,27 @@ function formatIsoToGerman(isoString) {
   )}:${pad2(d.getMinutes())}`;
 }
 
+function formatRelativeAge(isoString) {
+  const ts = new Date(isoString).getTime();
+  if (Number.isNaN(ts)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return "gerade eben";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `vor ${diffMin} Min.`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `vor ${diffHr} Std.`;
+  return `vor ${Math.floor(diffHr / 24)} T.`;
+}
+
+function updateDetailTimestamp(isoString) {
+  const el = document.getElementById("detail-updated");
+  if (!el || !isoString) return;
+  const age = formatRelativeAge(isoString);
+  el.textContent = age
+    ? `${formatIsoToGerman(isoString)} UHR (${age})`
+    : `${formatIsoToGerman(isoString)} UHR`;
+}
+
 function formatPrice(val) {
   return `$${Number(val).toLocaleString("de-DE", {
     minimumFractionDigits: 2,
@@ -366,9 +387,8 @@ async function init() {
     const symbol = resolveTargetSymbol(data.symbols);
     const ticker = data.tickers[symbol];
 
-    document.getElementById("detail-updated").textContent = `${formatIsoToGerman(
-      data.generatedAt
-    )} UHR`;
+    updateDetailTimestamp(data.generatedAt);
+    setInterval(() => updateDetailTimestamp(data.generatedAt), 15000);
 
     renderHero(ticker);
     renderComposition(ticker);
