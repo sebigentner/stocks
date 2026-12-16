@@ -662,13 +662,21 @@ async function runHackerSyncSequence() {
     if (runId !== activeSyncRunId) return;
 
     let dataUrl = `./data/market-data.json?t=${epoch}`;
+    let fetchOptions = {};
     if (pat) {
       appendTerminalLine(logEl, "step", "[01/05]", `DISPATCH ${GH_WORKFLOW} (ref=main)`, true);
       setProgress(15);
       await triggerAndWaitWorkflow(pat, logEl, runId, setProgress);
       if (runId !== activeSyncRunId) return;
-      dataUrl = `https://raw.githubusercontent.com/${GH_REPO}/main/data/market-data.json?t=${Date.now()}`;
-      appendTerminalLine(logEl, "step", "[02/05]", "FETCH  raw.githubusercontent.com/main/data/market-data.json", true);
+      dataUrl = `https://api.github.com/repos/${GH_REPO}/contents/data/market-data.json?ref=main&t=${Date.now()}`;
+      fetchOptions = {
+        headers: {
+          Accept: "application/vnd.github.raw+json",
+          Authorization: `Bearer ${pat}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      };
+      appendTerminalLine(logEl, "step", "[02/05]", "FETCH  GitHub API contents/data/market-data.json", true);
     } else {
       appendTerminalLine(logEl, "step", "[01/05]", `INIT   cache-buster ?t=${epoch}`, true);
       setProgress(15);
@@ -679,7 +687,7 @@ async function runHackerSyncSequence() {
     }
 
     const t0 = performance.now();
-    const res = await fetch(dataUrl);
+    const res = await fetch(dataUrl, fetchOptions);
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
